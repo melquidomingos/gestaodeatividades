@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de Implantação — Gestão de Atividades no SharePoint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --white: #ffffff;
+      --border: #e2e6ed;
+      --text: #1a1d23;
+      --muted: #6b7280;
+      --accent: #0f62fe;
+      --accent-light: #edf2ff;
+      --success: #198754;
+      --success-light: #e8f5e9;
+      --warning: #c45500;
+      --warning-light: #fff3e0;
+      --danger: #c53030;
+      --danger-light: #fff5f5;
+      --code-bg: #1e2128;
+      --code-text: #abb2bf;
+      --step-color: #0f62fe;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── LAYOUT ── */
+    .page-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 0 24px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .sidebar-logo .title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-logo .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav-section {
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 12px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      transition: all .15s;
+    }
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+
+    .nav-num {
+      width: 20px; height: 20px;
+      background: var(--border);
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .nav-link.active .nav-num { background: var(--accent); color: white; }
+
+    /* ── CONTENT ── */
+    .content {
+      padding: 48px 56px;
+      max-width: 900px;
+    }
+
+    .page-header {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .page-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .page-desc {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.6;
+    }
+
+    /* ── SEÇÕES ── */
+    .guide-section {
+      margin-bottom: 60px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-num {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .section-heading h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .section-heading p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── STEPS ── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+      padding-bottom: 28px;
+    }
+
+    .step:last-child { padding-bottom: 0; }
+
+    .step-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-circle {
+      width: 30px; height: 30px;
+      background: var(--white);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .step-line {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin-top: 4px;
+    }
+
+    .step:last-child .step-line { display: none; }
+
+    .step-body { flex: 1; padding-top: 3px; }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    /* ── CÓDIGO ── */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 12px 0;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .code-header {
+      background: rgba(255,255,255,.05);
+      padding: 8px 16px;
+      font-size: 11px;
+      color: #636d83;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .code-body {
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: var(--code-text);
+    }
+
+    .code-body .kw  { color: #c678dd; }
+    .code-body .str { color: #98c379; }
+    .code-body .cm  { color: #636d83; font-style: italic; }
+    .code-body .hl  { color: #e06c75; }
+    .code-body .val { color: #d19a66; }
+    .code-body .url { color: #61afef; }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      background: #e8edf5;
+      color: #0f62fe;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* ── ALERTAS ── */
+    .alert {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      line-height: 1.6;
+    }
+
+    .alert .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    .alert.info    { background: var(--accent-light); color: #1a3a6e; }
+    .alert.success { background: var(--success-light); color: #155724; }
+    .alert.warning { background: var(--warning-light); color: #7c3a00; }
+    .alert.danger  { background: var(--danger-light);  color: #7b1a1a; }
+
+    /* ── TABELAS ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 12px 0;
+      background: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: var(--bg);
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafbff; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .badge.required { background: #fff0f0; color: #c53030; }
+    .badge.optional { background: #f0fff4; color: #198754; }
+
+    /* ── DIVISOR ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .checklist li {
+      display: flex; gap: 10px; align-items: flex-start;
+      font-size: 14px; color: var(--text);
+    }
+    .checklist li::before {
+      content: '☐';
+      font-size: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    /* ── PATH ── */
+    .path {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .path .sep { color: var(--muted); }
+
+    /* ── RESPONSIVO ── */
+    @media (max-width: 900px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 24px 20px; }
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      .sidebar { display: none; }
+      .page-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="title">Guia de Implantação</div>
+      <div class="subtitle">Gestão de Atividades · SharePoint</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Pré-requisitos</div>
+      <a href="#s0" class="nav-link"><span class="nav-num">0</span>Visão Geral</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">SharePoint</div>
+      <a href="#s1" class="nav-link"><span class="nav-num">1</span>Criar lista Atividades</a>
+      <a href="#s2" class="nav-link"><span class="nav-num">2</span>Criar lista Demandas</a>
+      <a href="#s3" class="nav-link"><span class="nav-num">3</span>Configurar permissões</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Publicar</div>
+      <a href="#s4" class="nav-link"><span class="nav-num">4</span>Fazer upload do arquivo</a>
+      <a href="#s5" class="nav-link"><span class="nav-num">5</span>Testar a aplicação</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Avançado</div>
+      <a href="#s6" class="nav-link"><span class="nav-num">6</span>Incorporar no Teams</a>
+      <a href="#s7" class="nav-link"><span class="nav-num">7</span>Solução de problemas</a>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTEÚDO
+  ============================================================ -->
+  <main class="content">
+
+    <!-- ── CABEÇALHO ── -->
+    <div class="page-header">
+      <div class="page-eyebrow">Documentação Técnica</div>
+      <h1 class="page-title">Guia de Implantação<br>no SharePoint</h1>
+      <p class="page-desc">
+        Passo a passo completo para criar as listas na API do SharePoint,
+        fazer upload do arquivo e colocar a aplicação em funcionamento
+        no ambiente corporativo.
+      </p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 0 — VISÃO GERAL
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s0">
+      <div class="section-header">
+        <div class="section-num">0</div>
+        <div class="section-heading">
+          <h2>Visão Geral e Pré-requisitos</h2>
+          <p>O que você vai precisar antes de começar</p>
+        </div>
+      </div>
+
+      <p style="margin-bottom:16px;color:var(--muted)">
+        A aplicação funciona como um arquivo HTML puro hospedado dentro do próprio
+        SharePoint. Ela usa a <strong style="color:var(--text)">API REST do SharePoint</strong> (<code>_api/web/lists/…</code>)
+        para salvar dados nas listas. Por isso, o arquivo <strong>precisa ser acessado
+        a partir do mesmo site do SharePoint</strong> — não pode ser aberto do desktop
+        diretamente.
+      </p>
+
+      <div class="alert info">
+        <span class="icon">ℹ️</span>
+        <div>
+          <strong>Por que precisa estar no SharePoint?</strong><br>
+          A API REST do SharePoint usa autenticação por cookie de sessão (o usuário
+          já está logado no navegador). Se o arquivo estiver em outro domínio,
+          as requisições serão bloqueadas por <em>Same-Origin Policy</em> (CORS).
+        </div>
+      </div>
+
+      <h3 style="margin:20px 0 12px;font-size:15px">Pré-requisitos</h3>
+      <ul class="checklist">
+        <li>Acesso a um site do SharePoint Online (Microsoft 365)</li>
+        <li>Permissão de <strong>Colaborador</strong> ou superior no site</li>
+        <li>Permissão de <strong>Proprietário do Site</strong> para criar listas</li>
+        <li>O arquivo <code>index.html</code> que foi gerado</li>
+      </ul>
+
+      <div class="alert warning">
+        <span class="icon">⚠️</span>
+        <div>
+          <strong>SharePoint On-Premises vs Online</strong><br>
+          Este guia cobre o <strong>SharePoint Online</strong> (Microsoft 365). Se você usa
+          SharePoint Server (on-premises), os passos de criação de lista são idênticos,
+          mas a URL do site será diferente.
+        </div>
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 1 — LISTA ATIVIDADES
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s1">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-heading">
+          <h2>Criar a Lista "Atividades"</h2>
+          <p>Configuração das colunas no SharePoint</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">1</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Acessar o site do SharePoint</div>
+            <p class="step-desc">Abra o navegador e acesse o site onde a aplicação será hospedada. Certifique-se de estar logado com uma conta que tenha permissão de Proprietário.</p>
+            <div class="path">
+              <span>🌐</span>
+              <span>https://<span style="color:var(--accent)">suaempresa</span>.sharepoint.com/sites/<span style="color:var(--accent)">seusite</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">2</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Criar nova lista</div>
+            <p class="step-desc">No site, clique em <strong>Novo</strong> (ou engrenagem ⚙ → Conteúdos do Site) → <strong>Lista</strong> → <strong>Lista em branco</strong>. Nomeie exatamente como abaixo (o nome é sensível a maiúsculas/minúsculas na API):</p>
+            <div class="alert danger">
+              <span class="icon">🔴</span>
+              <div>
+                Nome da lista: <code style="font-size:15px;font-weight:700">Atividades</code><br>
+                <small>O nome deve ser exatamente <strong>Atividades</strong>, com A maiúsculo, sem espaços ou acentos extras.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">3</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Adicionar colunas</div>
+            <p class="step-desc">Após criar a lista, adicione as seguintes colunas. Para cada coluna: clique em <strong>+ Adicionar coluna</strong> → escolha o tipo → preencha o nome interno (Nome de campo).</p>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nome da Coluna</th>
+                  <th>Tipo</th>
+                  <th>Obrigatório</th>
+                  <th>Observação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Title</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Já existe por padrão. Manter.</td>
+                </tr>
+                <tr>
+                  <td><code>Projeto</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Nome do projeto</td>
+                </tr>
+                <tr>
+                  <td><code>Filial</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Nome da filial</td>
+                </tr>
+                <tr>
+                  <td><code>Classe</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Classe da atividade</td>
+                </tr>
+                <tr>
+                  <td><code>Cargo</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Cargo do usuário</td>
+                </tr>
+                <tr>
+                  <td><code>Tempo</code></td>
+                  <td>Número</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Horas gastas. Casas decimais: 1</td>
+                </tr>
+                <tr>
+                  <td><code>Descricao</code></td>
+                  <td>Várias linhas de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td>Sem acento no nome da coluna</td>
+                </tr>
+                <tr>
+                  <td><code>Data</code></td>
+                  <td>Data e hora</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Formato: Somente data</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="alert warning">
+              <span class="icon">⚠️</span>
+              <div>
+                <strong>Atenção com nomes internos:</strong> O SharePoint às vezes substitui
+                caracteres especiais nos nomes internos. Para garantir compatibilidade,
+                <strong>não use acentos nos nomes das colunas</strong> (por isso
+                <code>Descricao</code> sem cedilha). O nome de exibição pode ter acentos,
+                mas o nome interno deve ser simples.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">4</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Verificar o nome interno via URL</div>
+            <p class="step-desc">Para confirmar que os nomes internos estão corretos, acesse:</p>
+            <div class="code-block">
+              <div class="code-header"><span>URL de verificação</span></div>
+              <div class="code-body">
+https://<span class="hl">suaempresa</span>.sharepoint.com/sites/<span class="hl">seusite</span>/_api/web/lists/getbytitle('<span class="str">Atividades</span>')/fields?$select=Title,InternalName&$filter=Hidden eq false
+              </div>
+            </div>
+            <p class="step-desc" style="margin-top:8px">Cole esta URL no navegador. Você verá um XML com todos os campos e seus nomes internos (<code>InternalName</code>). Confirme que estão corretos.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 2 — LISTA DEMANDAS
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s2">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-heading">
+          <h2>Criar a Lista "Demandas"</h2>
+          <p>Lista do backlog / kanban</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">1</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Criar a lista</div>
+            <p class="step-desc">Repita o processo anterior: <strong>Novo → Lista → Lista em branco</strong>. Nomeie:</p>
+            <div class="alert danger">
+              <span class="icon">🔴</span>
+              <div>
+                Nome da lista: <code style="font-size:15px;font-weight:700">Demandas</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">2</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Adicionar colunas</div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nome da Coluna</th>
+                  <th>Tipo</th>
+                  <th>Obrigatório</th>
+                  <th>Observação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Title</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Título da demanda. Já existe.</td>
+                </tr>
+                <tr>
+                  <td><code>Projeto</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>Filial</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>Classe</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>Responsavel</code></td>
+                  <td>Linha de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td>Sem acento</td>
+                </tr>
+                <tr>
+                  <td><code>Status</code></td>
+                  <td>Escolha</td>
+                  <td><span class="badge required">Sim</span></td>
+                  <td>Opções: <code>Backlog</code>, <code>Em andamento</code>, <code>Concluído</code></td>
+                </tr>
+                <tr>
+                  <td><code>Prazo</code></td>
+                  <td>Data e hora</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td>Formato: Somente data</td>
+                </tr>
+                <tr>
+                  <td><code>Descricao</code></td>
+                  <td>Várias linhas de texto</td>
+                  <td><span class="badge optional">Não</span></td>
+                  <td>Sem acento</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="alert info">
+              <span class="icon">ℹ️</span>
+              <div>
+                <strong>Coluna "Status" — tipo Escolha:</strong> Ao criar esta coluna, selecione o tipo
+                <strong>Escolha</strong> e adicione exatamente as 3 opções:
+                <code>Backlog</code>, <code>Em andamento</code>, <code>Concluído</code>.
+                Isso garante consistência nos dados.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 3 — PERMISSÕES
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s3">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-heading">
+          <h2>Configurar Permissões</h2>
+          <p>Quem pode ler e escrever nas listas</p>
+        </div>
+      </div>
+
+      <p style="color:var(--muted);margin-bottom:20px">
+        Por padrão, listas novas herdam as permissões do site. Isso geralmente é suficiente.
+        Verifique os cenários abaixo:
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nível de permissão</th>
+            <th>O que pode fazer</th>
+            <th>Recomendado para</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Colaborador</strong></td>
+            <td>Ler, criar e editar itens próprios</td>
+            <td>Usuários comuns da aplicação</td>
+          </tr>
+          <tr>
+            <td><strong>Editar</strong></td>
+            <td>Ler, criar e editar todos os itens</td>
+            <td>Líderes / gerentes</td>
+          </tr>
+          <tr>
+            <td><strong>Proprietário do Site</strong></td>
+            <td>Acesso total</td>
+            <td>Administradores</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alert success">
+        <span class="icon">✅</span>
+        <div>
+          <strong>Configuração recomendada:</strong> Herde as permissões do site.
+          Adicione todos os usuários que usarão a aplicação como <strong>Colaboradores</strong>
+          ou <strong>Membros</strong> do site. A API REST vai usar a sessão autenticada
+          do navegador automaticamente.
+        </div>
+      </div>
+
+      <h3 style="margin:20px 0 12px;font-size:15px">Como verificar se a API está acessível</h3>
+      <p class="step-desc" style="margin-bottom:10px">Com o usuário logado, abra o navegador e acesse:</p>
+      <div class="code-block">
+        <div class="code-header"><span>Teste de conectividade da API</span></div>
+        <div class="code-body">
+https://<span class="hl">suaempresa</span>.sharepoint.com/sites/<span class="hl">seusite</span>/_api/web/lists/getbytitle('<span class="str">Atividades</span>')/items
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px">
+        Se retornar um JSON (ou XML) com os dados, a API está funcionando.
+        Se retornar erro 403, o usuário não tem permissão. Se retornar 404, o nome da lista está errado.
+      </p>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 4 — UPLOAD DO ARQUIVO
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s4">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-heading">
+          <h2>Fazer Upload do index.html</h2>
+          <p>Hospedar a aplicação dentro do SharePoint</p>
+        </div>
+      </div>
+
+      <div class="alert warning">
+        <span class="icon">⚠️</span>
+        <div>
+          <strong>Importante:</strong> O arquivo <code>index.html</code> deve ser
+          acessado a partir de uma URL dentro do domínio
+          <code>suaempresa.sharepoint.com</code>. Abrir o arquivo pelo
+          <code>C:\Users\...</code> não funcionará para a integração com o SharePoint.
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">1</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Acessar o Site Assets (recomendado)</div>
+            <p class="step-desc">No site do SharePoint, acesse <strong>Conteúdos do Site</strong> → procure a biblioteca <strong>Site Assets</strong> (Ativos do Site). Esta é a localização padrão para arquivos de aplicações.</p>
+            <div class="path">
+              <span>📁</span>
+              <span>Sites / <span style="color:var(--accent)">seusite</span> <span class="sep">/</span> Conteúdos do Site <span class="sep">/</span> Site Assets</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">2</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Criar uma pasta para a aplicação (opcional)</div>
+            <p class="step-desc">Dentro de Site Assets, crie uma pasta chamada <code>gestao-atividades</code> para manter a organização.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">3</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Fazer upload do arquivo</div>
+            <p class="step-desc">Clique em <strong>Carregar → Arquivos</strong> e selecione o <code>index.html</code>. Após o upload, copie a URL do arquivo.</p>
+            <div class="path">
+              <span>🔗</span>
+              <span>…/SiteAssets/gestao-atividades/index.html</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">4</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Acessar pelo navegador</div>
+            <p class="step-desc">Abra a URL completa do arquivo no navegador. O SharePoint Online pode exibir um aviso de segurança para arquivos HTML hospedados em bibliotecas de documentos. Siga o próximo passo para evitar isso.</p>
+
+            <div class="alert info">
+              <span class="icon">ℹ️</span>
+              <div>
+                <strong>SharePoint pode bloquear HTML em bibliotecas de documentos.</strong>
+                Se isso acontecer, use a alternativa abaixo: hospedar na biblioteca
+                <strong>_layouts</strong> (requer permissão de Farm Admin, apenas on-premises)
+                ou usar um <strong>Web Part de Incorporação de HTML</strong> em uma página.
+                A forma mais simples para Online é descrita no próximo passo.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">5</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Alternativa: usar uma página do SharePoint com Web Part</div>
+            <p class="step-desc">Se o SharePoint bloquear o HTML direto, crie uma <strong>Página do SharePoint</strong> e adicione o Web Part <strong>"Incorporar"</strong> ou <strong>"Editor de Script"</strong> com o link do arquivo.</p>
+            <p class="step-desc">Outra opção eficaz: copiar todo o conteúdo do <code>index.html</code> e colar no Web Part de <strong>Editor de Script</strong> de uma página do SharePoint.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 5 — TESTAR
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s5">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-heading">
+          <h2>Testar a Aplicação</h2>
+          <p>Checklist de validação após o deploy</p>
+        </div>
+      </div>
+
+      <ul class="checklist">
+        <li>A aplicação abre no navegador sem erros de JavaScript (verificar com F12 → Console)</li>
+        <li>As abas "Atividades", "Demandas" e "Dashboard" alternam corretamente</li>
+        <li>Os selects (Filial, Projeto, Classe, Cargo) estão preenchidos com os dados padrão</li>
+        <li>Preencha o formulário de Atividade e clique em "Salvar Atividade"</li>
+        <li>Confirme que o item apareceu na lista <code>Atividades</code> no SharePoint</li>
+        <li>Crie uma Demanda e confirme que apareceu na lista <code>Demandas</code></li>
+        <li>Verifique o Dashboard com os totais de horas</li>
+        <li>Ative o Modo Admin e edite um item de lista — verifique se persiste ao recarregar</li>
+      </ul>
+
+      <h3 style="margin:24px 0 12px;font-size:15px">Verificar itens salvos via API</h3>
+      <div class="code-block">
+        <div class="code-header"><span>GET — listar itens da lista Atividades</span></div>
+        <div class="code-body">
+<span class="cm">// Abra esta URL no navegador para ver os itens salvos:</span>
+https://<span class="hl">suaempresa</span>.sharepoint.com/sites/<span class="hl">seusite</span>/_api/web/lists/getbytitle('<span class="str">Atividades</span>')/items?$orderby=Id desc&$top=10
+        </div>
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 6 — TEAMS
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s6">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-heading">
+          <h2>Incorporar no Microsoft Teams</h2>
+          <p>Adicionar como aba em um canal do Teams</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">1</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">No canal do Teams, clique em "+"</div>
+            <p class="step-desc">Abra o canal onde deseja adicionar a aplicação. Clique no ícone <strong>"+"</strong> ao lado das abas do canal.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">2</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Adicionar aba "SharePoint"</div>
+            <p class="step-desc">Na lista de aplicativos, procure e selecione <strong>SharePoint</strong>. Escolha a opção <strong>"Qualquer site do SharePoint ou lista"</strong> e cole a URL da página onde você hospedou a aplicação.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-circle">3</div><div class="step-line"></div></div>
+          <div class="step-body">
+            <div class="step-title">Alternativa: Web Part "Incorporar Website"</div>
+            <p class="step-desc">Crie uma <strong>Página Moderna</strong> no SharePoint, adicione o Web Part <strong>"Incorporar"</strong> e cole a URL do <code>index.html</code>. Em seguida, adicione essa página como aba no Teams usando o conector SharePoint.</p>
+            <div class="alert success">
+              <span class="icon">✅</span>
+              <div>
+                Esta é a forma mais simples e recomendada. A aplicação roda dentro
+                do iframe do Teams, já autenticada com a conta do usuário.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- ══════════════════════════════════════════════════════════
+         SEÇÃO 7 — TROUBLESHOOTING
+    ══════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="s7">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-heading">
+          <h2>Solução de Problemas</h2>
+          <p>Erros comuns e como resolvê-los</p>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Erro / Sintoma</th>
+            <th>Causa provável</th>
+            <th>Solução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>403 Forbidden</code></td>
+            <td>Usuário sem permissão na lista</td>
+            <td>Verifique se o usuário é Colaborador ou superior no site</td>
+          </tr>
+          <tr>
+            <td><code>404 Not Found</code></td>
+            <td>Nome da lista errado</td>
+            <td>Confirme que o nome é exatamente <code>Atividades</code> ou <code>Demandas</code></td>
+          </tr>
+          <tr>
+            <td><code>400 Bad Request</code></td>
+            <td>Nome de coluna errado no JSON</td>
+            <td>Verifique os nomes internos das colunas via URL de verificação da Seção 1</td>
+          </tr>
+          <tr>
+            <td>Erro ao obter digest</td>
+            <td>Arquivo aberto fora do SharePoint</td>
+            <td>O arquivo precisa ser acessado pela URL do SharePoint, não pelo <code>file://</code></td>
+          </tr>
+          <tr>
+            <td>CORS Error no Console</td>
+            <td>Arquivo em domínio diferente</td>
+            <td>Mova o <code>index.html</code> para dentro do Site Assets do SharePoint</td>
+          </tr>
+          <tr>
+            <td>Página em branco / sem estilos</td>
+            <td>SharePoint bloqueou HTML</td>
+            <td>Use a abordagem da Web Part de Incorporação de Script descrita na Seção 4</td>
+          </tr>
+          <tr>
+            <td>Coluna <code>Descricao</code> não salva</td>
+            <td>Nome interno diferente do esperado</td>
+            <td>Verifique o InternalName via API. Se for <code>Descri_x00e7_ao</code>, ajuste o código HTML</td>
+          </tr>
+          <tr>
+            <td>Status da demanda não aparece</td>
+            <td>Opções da coluna Escolha diferentes</td>
+            <td>As opções precisam ser exatamente: <code>Backlog</code>, <code>Em andamento</code>, <code>Concluído</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:24px 0 12px;font-size:15px">Como corrigir nome interno de coluna</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:12px">
+        Se a coluna <code>Descricao</code> tiver nome interno diferente (ex.: <code>Descri_x00e7_ao</code>),
+        abra o <code>index.html</code> em um editor de texto e substitua todas as ocorrências no código:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header"><span>Ajuste no código — index.html</span></div>
+        <div class="code-body">
+<span class="cm">// Encontre no código (aprox. linha 310 e 380):</span>
+<span class="str">"Descricao"</span>: descricao
+
+<span class="cm">// Substitua pelo nome interno real, por exemplo:</span>
+<span class="str">"Descri_x00e7_ao"</span>: descricao
+        </div>
+      </div>
+
+      <div class="alert info">
+        <span class="icon">💡</span>
+        <div>
+          <strong>Dica:</strong> Para verificar todos os nomes internos de uma vez,
+          acesse no navegador:<br>
+          <code>…/_api/web/lists/getbytitle('Atividades')/fields?$select=Title,InternalName&$filter=Hidden eq false</code>
+          <br>e compare com os nomes usados no código.
+        </div>
+      </div>
+
+      <h3 style="margin:24px 0 12px;font-size:15px">Ativar logs detalhados (diagnóstico)</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:12px">Abra o Console do navegador (F12) e observe as mensagens de erro. Os principais pontos de falha são logados com detalhes.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>F12 → Console — o que procurar</span></div>
+        <div class="code-body">
+<span class="cm">// Erro de digest (sessão expirada ou fora do SP):</span>
+<span class="hl">Error: Falha ao obter digest do SharePoint</span>
+
+<span class="cm">// Erro HTTP da lista:</span>
+<span class="hl">Error: HTTP 404: ...</span>   <span class="cm">→ nome da lista errado</span>
+<span class="hl">Error: HTTP 403: ...</span>   <span class="cm">→ sem permissão</span>
+<span class="hl">Error: HTTP 400: ...</span>   <span class="cm">→ nome de coluna errado</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── RODAPÉ ── -->
+    <div style="margin-top:48px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)">
+      <span>Gestão de Atividades · Guia de Implantação</span>
+      <span>SharePoint Online · Microsoft 365</span>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  /* Highlight da nav ao scrollar */
+  const sections = document.querySelectorAll('.guide-section');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

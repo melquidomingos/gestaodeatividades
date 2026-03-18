@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Atividades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       VARIÁVEIS E RESET
+    ============================================================ */
+    :root {
+      --bg:       #0f1117;
+      --surface:  #191c26;
+      --surface2: #21253300;
+      --border:   #2e3347;
+      --accent:   #f5a623;
+      --accent2:  #e8934a;
+      --text:     #e8eaf0;
+      --muted:    #7a7f96;
+      --success:  #34c97a;
+      --danger:   #f05252;
+      --warning:  #f5a623;
+      --blue:     #4a90e2;
+      --radius:   8px;
+      --shadow:   0 4px 24px rgba(0,0,0,.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: .3px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .5; transform: scale(.8); }
+    }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    /* ============================================================
+       BOTÃO MODO ADMIN
+    ============================================================ */
+    .btn-admin {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      transition: all .2s;
+    }
+    .btn-admin:hover, .btn-admin.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-admin.active { background: rgba(245,166,35,.08); }
+
+    /* ============================================================
+       ABAS (TABS)
+    ============================================================ */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      padding: 0 28px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 14px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+      margin-bottom: -1px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ============================================================
+       LAYOUT PRINCIPAL
+    ============================================================ */
+    .main { flex: 1; padding: 28px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ============================================================
+       CARDS / PAINÉIS
+    ============================================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px; height: 14px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       FORMULÁRIOS
+    ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1/-1; }
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 9px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 80px; }
+    select option { background: var(--surface); }
+
+    /* ============================================================
+       BOTÕES
+    ============================================================ */
+    .btn {
+      background: var(--accent);
+      color: #0f1117;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #c0392b; }
+
+    .btn-sm { padding: 5px 12px; font-size: 11px; }
+
+    /* ============================================================
+       MENSAGENS DE FEEDBACK
+    ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 380px;
+      box-shadow: var(--shadow);
+      animation: slideUp .3s ease;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.success { background: rgba(52,201,122,.15); border: 1px solid var(--success); color: var(--success); }
+    .toast.error   { background: rgba(240,82,82,.15);  border: 1px solid var(--danger);  color: var(--danger); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       KANBAN
+    ============================================================ */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .kanban-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .kanban-header {
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kanban-header.backlog     { background: rgba(74,144,226,.1);  color: var(--blue); }
+    .kanban-header.andamento   { background: rgba(245,166,35,.1);  color: var(--accent); }
+    .kanban-header.concluido   { background: rgba(52,201,122,.1);  color: var(--success); }
+
+    .kanban-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: rgba(255,255,255,.08);
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+
+    .kanban-body { padding: 12px; min-height: 120px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ============================================================
+       CARD DE DEMANDA
+    ============================================================ */
+    .demand-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color .2s, transform .15s;
+    }
+    .demand-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .demand-card.late   { border-left: 3px solid var(--danger);  }
+    .demand-card.near   { border-left: 3px solid var(--warning); }
+    .demand-card.done   { border-left: 3px solid var(--success); opacity: .7; }
+
+    .dc-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; line-height: 1.4; }
+    .dc-meta  { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+    }
+
+    .dc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .dc-prazo  { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .dc-prazo.late   { color: var(--danger); }
+    .dc-prazo.near   { color: var(--warning); }
+
+    .dc-actions { display: flex; gap: 5px; }
+
+    /* ============================================================
+       MODAL
+    ============================================================ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform: scale(.96); } to { opacity:1; transform: scale(1); } }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-title  { font-size: 16px; font-weight: 600; }
+    .btn-close    { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
+    .btn-close:hover { color: var(--text); }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    /* ============================================================
+       DASHBOARD
+    ============================================================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.danger { color: var(--danger); }
+    .stat-value.success { color: var(--success); }
+
+    /* Tabelas do dashboard */
+    .dash-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .dash-table th {
+      text-align: left; padding: 8px 12px;
+      font-size: 11px; font-weight: 600; letter-spacing: .5px;
+      text-transform: uppercase; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-table td { padding: 9px 12px; border-bottom: 1px solid rgba(46,51,71,.5); }
+    .dash-table tr:last-child td { border-bottom: none; }
+    .dash-table tr:hover td { background: rgba(255,255,255,.02); }
+
+    .bar-wrap { width: 100%; background: var(--border); border-radius: 20px; height: 6px; margin-top: 4px; }
+    .bar-fill  { height: 6px; border-radius: 20px; background: var(--accent); transition: width .4s ease; }
+
+    /* ============================================================
+       MODO ADMIN — listas
+    ============================================================ */
+    .admin-panel {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .admin-panel.open { display: block; }
+
+    .admin-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+    .admin-list-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .admin-list-title { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 10px; }
+
+    .admin-item { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .admin-item:last-of-type { border-bottom: none; }
+    .admin-item-name { font-size: 12px; flex: 1; }
+
+    .admin-item-actions { display: flex; gap: 4px; }
+
+    .admin-add { display: flex; gap: 6px; margin-top: 10px; }
+    .admin-add input { flex: 1; padding: 6px 10px; font-size: 12px; }
+    .admin-add button { padding: 6px 12px; font-size: 12px; }
+
+    /* ============================================================
+       BOTÃO DE NOVA DEMANDA
+    ============================================================ */
+    .demands-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+    /* ============================================================
+       EMPTY STATE
+    ============================================================ */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+
+    /* ============================================================
+       RESPONSIVO
+    ============================================================ */
+    @media (max-width: 768px) {
+      .main { padding: 16px; }
+      .kanban { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 0 16px; }
+      .tabs-bar { padding: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Gestão de Atividades
+  </div>
+  <div class="header-right">
+    <span id="currentDateHeader" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)"></span>
+    <button class="btn-admin" id="btnAdmin" onclick="toggleAdmin()">⚙ Modo Admin</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     ABAS
+============================================================ -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('atividades', this)">Atividades</button>
+  <button class="tab-btn"        onclick="showTab('demandas',   this)">Demandas</button>
+  <button class="tab-btn"        onclick="showTab('dashboard',  this)">Dashboard</button>
+</div>
+
+<!-- ============================================================
+     PAINEL ADMIN (aparece em todas as abas)
+============================================================ -->
+<div class="main" style="padding-bottom:0">
+  <div class="admin-panel" id="adminPanel">
+    <div class="card-title">Modo Admin — Gerenciar Listas</div>
+    <div class="admin-lists" id="adminLists"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CONTEÚDO PRINCIPAL
+============================================================ -->
+<div class="main">
+
+  <!-- ===== ABA ATIVIDADES ===== -->
+  <div class="section active" id="section-atividades">
+    <div class="card">
+      <div class="card-title">Registrar Atividade</div>
+      <div class="form-grid" id="formAtividade">
+
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="atData" required />
+        </div>
+
+        <div class="form-group">
+          <label>Filial</label>
+          <select id="atFilial" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Cargo</label>
+          <select id="atCargo" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Classe da Atividade</label>
+          <select id="atClasse" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Projeto</label>
+          <select id="atProjeto" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Tempo Gasto (horas)</label>
+          <input type="number" id="atTempo" min="0.1" step="0.5" placeholder="Ex: 2" required />
+        </div>
+
+        <div class="form-group full">
+          <label>Descrição</label>
+          <textarea id="atDescricao" placeholder="Descreva a atividade realizada..." required></textarea>
+        </div>
+
+      </div>
+      <div style="margin-top:20px; display:flex; gap:10px; align-items:center">
+        <button class="btn" onclick="salvarAtividade()" id="btnSalvarAt">💾 Salvar Atividade</button>
+        <button class="btn btn-secondary" onclick="limparFormAt()">Limpar</button>
+      </div>
+    </div>
+
+    <!-- Histórico local do dia -->
+    <div class="card">
+      <div class="card-title">Atividades de Hoje (local)</div>
+      <div id="listaAtividadesHoje"></div>
+    </div>
+  </div>
+
+  <!-- ===== ABA DEMANDAS ===== -->
+  <div class="section" id="section-demandas">
+
+    <div class="demands-toolbar">
+      <div class="card-title" style="margin:0">Backlog / Kanban</div>
+      <button class="btn btn-sm" onclick="abrirModalDemanda()">＋ Nova Demanda</button>
+    </div>
+
+    <div class="kanban" id="kanbanBoard"></div>
+  </div>
+
+  <!-- ===== ABA DASHBOARD ===== -->
+  <div class="section" id="section-dashboard">
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px,1fr)); gap:16px">
+
+      <div class="card">
+        <div class="card-title">Horas por Projeto (hoje)</div>
+        <div id="dashProjeto"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Horas por Classe (hoje)</div>
+        <div id="dashClasse"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Demandas por Status</div>
+        <div id="dashStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Demandas Atrasadas</div>
+        <div id="dashAtrasadas"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     MODAL — DEMANDA
+============================================================ -->
+<div class="modal-overlay" id="modalDemanda">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalDemandaTitle">Nova Demanda</span>
+      <button class="btn-close" onclick="fecharModal()">×</button>
+    </div>
+
+    <div class="form-grid">
+      <input type="hidden" id="dmId" />
+
+      <div class="form-group full">
+        <label>Título *</label>
+        <input type="text" id="dmTitulo" placeholder="Título da demanda" required />
+      </div>
+
+      <div class="form-group">
+        <label>Projeto</label>
+        <select id="dmProjeto"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Filial</label>
+        <select id="dmFilial"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Classe</label>
+        <select id="dmClasse"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Responsável</label>
+        <input type="text" id="dmResponsavel" placeholder="Nome do responsável" />
+      </div>
+
+      <div class="form-group">
+        <label>Prazo</label>
+        <input type="date" id="dmPrazo" />
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select id="dmStatus">
+          <option value="Backlog">Backlog</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Descrição</label>
+        <textarea id="dmDescricao" placeholder="Detalhes da demanda..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn" onclick="salvarDemanda()" id="btnSalvarDm">Salvar Demanda</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ==============================================================
+   DADOS PADRÃO DAS LISTAS
+============================================================== */
+const DEFAULT_LISTAS = {
+  filiais:  ['IMBIRIBEIRA','BOA VIAGEM','OLINDA','CARUARU','PETROLINA','ARCOVERDE'],
+  projetos: ['Projeto A','Projeto B','Projeto C','Interno','Suporte'],
+  classes:  ['Desenvolvimento','Reunião','Planejamento','Suporte','Análise','Treinamento'],
+  cargos:   ['Analista','Desenvolvedor','Gerente','Coordenador','Consultor','Estagiário']
+};
+
+/* ==============================================================
+   PERSISTÊNCIA — LocalStorage
+============================================================== */
+function carregarListas() {
+  const saved = localStorage.getItem('listas_config');
+  return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_LISTAS));
+}
+
+function salvarListasStorage(listas) {
+  localStorage.setItem('listas_config', JSON.stringify(listas));
+}
+
+function carregarAtividades() {
+  const saved = localStorage.getItem('atividades_local');
+  return saved ? JSON.parse(saved) : [];
+}
+
+function salvarAtividadesStorage(arr) {
+  localStorage.setItem('atividades_local', JSON.stringify(arr));
+}
+
+function carregarDemandas() {
+  const saved = localStorage.getItem('demandas_local');
+  return saved ? JSON.parse(saved) : [];
+}
+
+function salvarDemandasStorage(arr) {
+  localStorage.setItem('demandas_local', JSON.stringify(arr));
+}
+
+/* Estado global */
+let LISTAS     = carregarListas();
+let ATIVIDADES = carregarAtividades();
+let DEMANDAS   = carregarDemandas();
+let adminMode  = false;
+let sendingAt  = false; // flag anti-duplo envio
+let sendingDm  = false;
+
+/* ==============================================================
+   UTILITÁRIOS
+============================================================== */
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function prazoStatus(prazoIso, status) {
+  if (status === 'Concluído') return 'done';
+  if (!prazoIso) return '';
+  const diff = (new Date(prazoIso) - new Date(today())) / 86400000;
+  if (diff < 0)  return 'late';
+  if (diff <= 3) return 'near';
+  return '';
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/* ==============================================================
+   PREENCHER SELECTS
+============================================================== */
+function preencherSelect(id, items) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const val = el.value;
+  el.innerHTML = `<option value="">Selecione...</option>` +
+    items.map(i => `<option value="${i}">${i}</option>`).join('');
+  if (val) el.value = val;
+}
+
+function popularTodosSelects() {
+  preencherSelect('atFilial',   LISTAS.filiais);
+  preencherSelect('atCargo',    LISTAS.cargos);
+  preencherSelect('atClasse',   LISTAS.classes);
+  preencherSelect('atProjeto',  LISTAS.projetos);
+  preencherSelect('dmFilial',   LISTAS.filiais);
+  preencherSelect('dmClasse',   LISTAS.classes);
+  preencherSelect('dmProjeto',  LISTAS.projetos);
+}
+
+/* ==============================================================
+   NAVEGAÇÃO POR ABAS
+============================================================== */
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  btn.classList.add('active');
+
+  if (name === 'dashboard')  renderDashboard();
+  if (name === 'demandas')   renderKanban();
+  if (name === 'atividades') renderAtividadesHoje();
+}
+
+/* ==============================================================
+   MODO ADMIN
+============================================================== */
+function toggleAdmin() {
+  adminMode = !adminMode;
+  document.getElementById('btnAdmin').classList.toggle('active', adminMode);
+  document.getElementById('adminPanel').classList.toggle('open', adminMode);
+  if (adminMode) renderAdminPanel();
+}
+
+function renderAdminPanel() {
+  const container = document.getElementById('adminLists');
+  const listDefs = [
+    { key: 'filiais',  label: 'Filiais'   },
+    { key: 'projetos', label: 'Projetos'  },
+    { key: 'classes',  label: 'Classes'   },
+    { key: 'cargos',   label: 'Cargos'    },
+  ];
+
+  container.innerHTML = listDefs.map(def => `
+    <div class="admin-list-card">
+      <div class="admin-list-title">${def.label}</div>
+      <div id="adminItems_${def.key}">
+        ${LISTAS[def.key].map((item, i) => `
+          <div class="admin-item" id="adminItem_${def.key}_${i}">
+            <span class="admin-item-name" id="adminName_${def.key}_${i}">${item}</span>
+            <div class="admin-item-actions">
+              <button class="btn btn-sm btn-secondary" onclick="editarItemLista('${def.key}', ${i})">✏</button>
+              <button class="btn btn-sm btn-danger"    onclick="removerItemLista('${def.key}', ${i})">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="admin-add">
+        <input type="text" id="adminNewItem_${def.key}" placeholder="Novo item..." />
+        <button class="btn btn-sm" onclick="adicionarItemLista('${def.key}')">Adicionar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function adicionarItemLista(key) {
+  const input = document.getElementById(`adminNewItem_${key}`);
+  const val = input.value.trim();
+  if (!val) return;
+  LISTAS[key].push(val);
+  salvarListasStorage(LISTAS);
+  popularTodosSelects();
+  input.value = '';
+  renderAdminPanel();
+  toast(`"${val}" adicionado em ${key}`);
+}
+
+function removerItemLista(key, i) {
+  const name = LISTAS[key][i];
+  if (!confirm(`Remover "${name}" de ${key}?`)) return;
+  LISTAS[key].splice(i, 1);
+  salvarListasStorage(LISTAS);
+  popularTodosSelects();
+  renderAdminPanel();
+  toast(`"${name}" removido`, 'error');
+}
+
+function editarItemLista(key, i) {
+  const span = document.getElementById(`adminName_${key}_${i}`);
+  const oldVal = LISTAS[key][i];
+  span.innerHTML = `<input type="text" value="${oldVal}" id="editInput_${key}_${i}"
+    style="background:var(--bg);border:1px solid var(--accent);border-radius:4px;
+    color:var(--text);padding:3px 8px;font-size:12px;width:120px"
+    onkeydown="if(event.key==='Enter')confirmarEdicao('${key}',${i})" />
+    <button class="btn btn-sm" style="margin-left:4px" onclick="confirmarEdicao('${key}',${i})">OK</button>`;
+  const input = document.getElementById(`editInput_${key}_${i}`);
+  if (input) { input.focus(); input.select(); }
+}
+
+function confirmarEdicao(key, i) {
+  const input = document.getElementById(`editInput_${key}_${i}`);
+  const newVal = input ? input.value.trim() : '';
+  if (!newVal) return;
+  LISTAS[key][i] = newVal;
+  salvarListasStorage(LISTAS);
+  popularTodosSelects();
+  renderAdminPanel();
+  toast(`Lista atualizada`);
+}
+
+/* ==============================================================
+   ABA ATIVIDADES — SALVAR
+============================================================== */
+async function salvarAtividade() {
+  if (sendingAt) return;
+
+  /* Validação */
+  const data      = document.getElementById('atData').value;
+  const filial    = document.getElementById('atFilial').value;
+  const cargo     = document.getElementById('atCargo').value;
+  const classe    = document.getElementById('atClasse').value;
+  const projeto   = document.getElementById('atProjeto').value;
+  const tempo     = parseFloat(document.getElementById('atTempo').value);
+  const descricao = document.getElementById('atDescricao').value.trim();
+
+  if (!data || !filial || !cargo || !classe || !projeto || !descricao) {
+    return toast('Preencha todos os campos obrigatórios.', 'error');
+  }
+  if (!tempo || tempo <= 0) {
+    return toast('Tempo gasto deve ser maior que zero.', 'error');
+  }
+
+  sendingAt = true;
+  const btn = document.getElementById('btnSalvarAt');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  /* Payload para SharePoint */
+  const body = {
+    "__metadata": { "type": "SP.Data.AtividadesListItem" },
+    "Title":     "Atividade",
+    "Projeto":    projeto,
+    "Filial":     filial,
+    "Classe":     classe,
+    "Cargo":      cargo,
+    "Tempo":      tempo,
+    "Descricao":  descricao,
+    "Data":       data
+  };
+
+  try {
+    await postSharePoint("_api/web/lists/getbytitle('Atividades')/items", body);
+    toast('✓ Atividade salva com sucesso!');
+
+    /* Salvar localmente */
+    ATIVIDADES.push({ ...body, id: uid(), _savedAt: new Date().toISOString() });
+    salvarAtividadesStorage(ATIVIDADES);
+    renderAtividadesHoje();
+    limparFormAt();
+
+  } catch(e) {
+    toast('Erro ao enviar para SharePoint: ' + e.message, 'error');
+  } finally {
+    sendingAt = false;
+    btn.disabled = false;
+    btn.textContent = '💾 Salvar Atividade';
+  }
+}
+
+function limparFormAt() {
+  document.getElementById('atData').value      = today();
+  document.getElementById('atFilial').value    = '';
+  document.getElementById('atCargo').value     = '';
+  document.getElementById('atClasse').value    = '';
+  document.getElementById('atProjeto').value   = '';
+  document.getElementById('atTempo').value     = '';
+  document.getElementById('atDescricao').value = '';
+}
+
+function renderAtividadesHoje() {
+  const container = document.getElementById('listaAtividadesHoje');
+  const hoje = ATIVIDADES.filter(a => a.Data === today());
+
+  if (!hoje.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div>Nenhuma atividade registrada hoje</div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="dash-table">
+      <thead><tr>
+        <th>Projeto</th><th>Classe</th><th>Filial</th><th>Tempo (h)</th><th>Descrição</th>
+      </tr></thead>
+      <tbody>
+        ${hoje.map(a => `
+          <tr>
+            <td>${a.Projeto}</td>
+            <td>${a.Classe}</td>
+            <td>${a.Filial}</td>
+            <td style="font-family:'DM Mono',monospace;color:var(--accent)">${a.Tempo}h</td>
+            <td style="color:var(--muted);max-width:220px">${a.Descricao}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);text-align:right">
+      Total: <strong style="color:var(--accent)">${hoje.reduce((s,a)=>s+Number(a.Tempo),0)}h</strong>
+    </div>
+  `;
+}
+
+/* ==============================================================
+   ABA DEMANDAS — KANBAN
+============================================================== */
+function renderKanban() {
+  const board = document.getElementById('kanbanBoard');
+  const cols  = ['Backlog', 'Em andamento', 'Concluído'];
+  const colClass = { 'Backlog': 'backlog', 'Em andamento': 'andamento', 'Concluído': 'concluido' };
+
+  board.innerHTML = cols.map(status => {
+    const items = DEMANDAS.filter(d => d.Status === status);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-header ${colClass[status]}">
+          <span>${status}</span>
+          <span class="kanban-count">${items.length}</span>
+        </div>
+        <div class="kanban-body">
+          ${items.length ? items.map(d => renderDemandCard(d)).join('') :
+            `<div class="empty-state" style="padding:20px 0;font-size:12px">Vazio</div>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDemandCard(d) {
+  const ps = prazoStatus(d.Prazo, d.Status);
+  const prazoLabel = d.Prazo ? formatDate(d.Prazo) : 'Sem prazo';
+  const prazoClass = ps === 'late' ? 'late' : ps === 'near' ? 'near' : '';
+  return `
+    <div class="demand-card ${ps}" onclick="editarDemanda('${d.id}')">
+      <div class="dc-title">${d.Title}</div>
+      <div class="dc-meta">
+        ${d.Projeto  ? `<span class="tag">${d.Projeto}</span>` : ''}
+        ${d.Filial   ? `<span class="tag">${d.Filial}</span>`  : ''}
+        ${d.Classe   ? `<span class="tag">${d.Classe}</span>`  : ''}
+      </div>
+      ${d.Responsavel ? `<div style="font-size:11px;color:var(--muted)">👤 ${d.Responsavel}</div>` : ''}
+      <div class="dc-footer">
+        <span class="dc-prazo ${prazoClass}">📅 ${prazoLabel}</span>
+        <div class="dc-actions">
+          <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();editarDemanda('${d.id}')">✏</button>
+          <button class="btn btn-sm btn-danger"    onclick="event.stopPropagation();excluirDemanda('${d.id}')">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ==============================================================
+   MODAL DEMANDA — CRIAR / EDITAR
+============================================================== */
+function abrirModalDemanda(id = null) {
+  document.getElementById('dmId').value       = id || '';
+  document.getElementById('dmTitulo').value   = '';
+  document.getElementById('dmResponsavel').value = '';
+  document.getElementById('dmPrazo').value    = '';
+  document.getElementById('dmStatus').value   = 'Backlog';
+  document.getElementById('dmDescricao').value = '';
+  document.getElementById('modalDemandaTitle').textContent = id ? 'Editar Demanda' : 'Nova Demanda';
+
+  if (id) {
+    const d = DEMANDAS.find(x => x.id === id);
+    if (d) {
+      document.getElementById('dmTitulo').value      = d.Title;
+      document.getElementById('dmProjeto').value     = d.Projeto;
+      document.getElementById('dmFilial').value      = d.Filial;
+      document.getElementById('dmClasse').value      = d.Classe;
+      document.getElementById('dmResponsavel').value = d.Responsavel;
+      document.getElementById('dmPrazo').value       = d.Prazo;
+      document.getElementById('dmStatus').value      = d.Status;
+      document.getElementById('dmDescricao').value   = d.Descricao;
+    }
+  }
+
+  document.getElementById('modalDemanda').classList.add('open');
+}
+
+function fecharModal() {
+  document.getElementById('modalDemanda').classList.remove('open');
+  sendingDm = false;
+  document.getElementById('btnSalvarDm').disabled = false;
+  document.getElementById('btnSalvarDm').textContent = 'Salvar Demanda';
+}
+
+function editarDemanda(id) { abrirModalDemanda(id); }
+
+function excluirDemanda(id) {
+  const d = DEMANDAS.find(x => x.id === id);
+  if (!d || !confirm(`Excluir "${d.Title}"?`)) return;
+  DEMANDAS = DEMANDAS.filter(x => x.id !== id);
+  salvarDemandasStorage(DEMANDAS);
+  renderKanban();
+  toast('Demanda excluída', 'error');
+}
+
+async function salvarDemanda() {
+  if (sendingDm) return;
+
+  const id          = document.getElementById('dmId').value;
+  const titulo      = document.getElementById('dmTitulo').value.trim();
+  const projeto     = document.getElementById('dmProjeto').value;
+  const filial      = document.getElementById('dmFilial').value;
+  const classe      = document.getElementById('dmClasse').value;
+  const responsavel = document.getElementById('dmResponsavel').value.trim();
+  const prazo       = document.getElementById('dmPrazo').value;
+  const status      = document.getElementById('dmStatus').value;
+  const descricao   = document.getElementById('dmDescricao').value.trim();
+
+  if (!titulo) return toast('Título é obrigatório.', 'error');
+
+  sendingDm = true;
+  const btn = document.getElementById('btnSalvarDm');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const body = {
+    "__metadata": { "type": "SP.Data.DemandasListItem" },
+    "Title":       titulo,
+    "Projeto":     projeto,
+    "Filial":      filial,
+    "Classe":      classe,
+    "Responsavel": responsavel,
+    "Status":      status,
+    "Prazo":       prazo,
+    "Descricao":   descricao
+  };
+
+  try {
+    if (id) {
+      /* Atualizar no SP */
+      const existing = DEMANDAS.find(x => x.id === id);
+      if (existing && existing._spId) {
+        await patchSharePoint(
+          `_api/web/lists/getbytitle('Demandas')/items(${existing._spId})`,
+          { ...body, "__metadata": { "type": "SP.Data.DemandasListItem" } }
+        );
+      }
+      /* Atualizar local */
+      const idx = DEMANDAS.findIndex(x => x.id === id);
+      if (idx >= 0) DEMANDAS[idx] = { ...DEMANDAS[idx], ...body, id };
+      toast('✓ Demanda atualizada!');
+    } else {
+      /* Criar no SP */
+      let spId = null;
+      try {
+        const res = await postSharePoint("_api/web/lists/getbytitle('Demandas')/items", body);
+        spId = res.d && res.d.Id ? res.d.Id : null;
+      } catch(e) { /* SP pode estar indisponível, salvar local */ }
+      DEMANDAS.push({ ...body, id: uid(), _spId: spId, _createdAt: new Date().toISOString() });
+      toast('✓ Demanda criada!');
+    }
+
+    salvarDemandasStorage(DEMANDAS);
+    fecharModal();
+    renderKanban();
+
+  } catch(e) {
+    toast('Erro: ' + e.message, 'error');
+    sendingDm = false;
+    btn.disabled = false;
+    btn.textContent = 'Salvar Demanda';
+  }
+}
+
+/* ==============================================================
+   SHAREPOINT — HELPERS
+============================================================== */
+async function getDigest() {
+  const res = await fetch('_api/contextinfo', {
+    method: 'POST',
+    headers: { 'Accept': 'application/json;odata=verbose' }
+  });
+  if (!res.ok) throw new Error('Falha ao obter digest do SharePoint');
+  const json = await res.json();
+  return json.d.GetContextWebInformation.FormDigestValue;
+}
+
+async function postSharePoint(endpoint, body) {
+  const digest = await getDigest();
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Accept':       'application/json;odata=verbose',
+      'Content-Type': 'application/json;odata=verbose',
+      'X-RequestDigest': digest
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0,120)}`);
+  }
+  return res.json();
+}
+
+async function patchSharePoint(endpoint, body) {
+  const digest = await getDigest();
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Accept':           'application/json;odata=verbose',
+      'Content-Type':     'application/json;odata=verbose',
+      'X-RequestDigest':  digest,
+      'X-HTTP-Method':    'MERGE',
+      'If-Match':         '*'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok && res.status !== 204) {
+    const errText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0,120)}`);
+  }
+}
+
+/* ==============================================================
+   ABA DASHBOARD
+============================================================== */
+function renderDashboard() {
+  const hoje    = ATIVIDADES.filter(a => a.Data === today());
+  const totalH  = hoje.reduce((s, a) => s + Number(a.Tempo), 0);
+  const totalAt = hoje.length;
+
+  const atrasadas  = DEMANDAS.filter(d => prazoStatus(d.Prazo, d.Status) === 'late');
+  const backlogCt  = DEMANDAS.filter(d => d.Status === 'Backlog').length;
+  const andamentoCt= DEMANDAS.filter(d => d.Status === 'Em andamento').length;
+  const concluidoCt= DEMANDAS.filter(d => d.Status === 'Concluído').length;
+
+  /* Stats cards */
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Horas Hoje</div>
+      <div class="stat-value accent">${totalH.toFixed(1)}h</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Atividades Hoje</div>
+      <div class="stat-value">${totalAt}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Demandas Ativas</div>
+      <div class="stat-value">${backlogCt + andamentoCt}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Atrasadas</div>
+      <div class="stat-value ${atrasadas.length ? 'danger' : 'success'}">${atrasadas.length}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Concluídas</div>
+      <div class="stat-value success">${concluidoCt}</div>
+    </div>
+  `;
+
+  /* Horas por projeto */
+  renderBarTable('dashProjeto', hoje, 'Projeto', totalH);
+
+  /* Horas por classe */
+  renderBarTable('dashClasse', hoje, 'Classe', totalH);
+
+  /* Demandas por status */
+  document.getElementById('dashStatus').innerHTML = `
+    <table class="dash-table">
+      <thead><tr><th>Status</th><th>Qtd</th></tr></thead>
+      <tbody>
+        <tr><td>Backlog</td>       <td style="font-family:'DM Mono',monospace;color:var(--blue)">${backlogCt}</td></tr>
+        <tr><td>Em andamento</td>  <td style="font-family:'DM Mono',monospace;color:var(--accent)">${andamentoCt}</td></tr>
+        <tr><td>Concluído</td>     <td style="font-family:'DM Mono',monospace;color:var(--success)">${concluidoCt}</td></tr>
+        <tr><td><strong>Total</strong></td><td style="font-family:'DM Mono',monospace"><strong>${DEMANDAS.length}</strong></td></tr>
+      </tbody>
+    </table>
+  `;
+
+  /* Demandas atrasadas */
+  if (!atrasadas.length) {
+    document.getElementById('dashAtrasadas').innerHTML =
+      `<div class="empty-state"><div class="icon">✅</div>Nenhuma demanda atrasada</div>`;
+  } else {
+    document.getElementById('dashAtrasadas').innerHTML = `
+      <table class="dash-table">
+        <thead><tr><th>Título</th><th>Prazo</th><th>Responsável</th></tr></thead>
+        <tbody>
+          ${atrasadas.map(d => `
+            <tr>
+              <td>${d.Title}</td>
+              <td style="color:var(--danger);font-family:'DM Mono',monospace">${formatDate(d.Prazo)}</td>
+              <td style="color:var(--muted)">${d.Responsavel || '—'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+function renderBarTable(containerId, atividades, campo, totalHoras) {
+  const container = document.getElementById(containerId);
+  if (!atividades.length) {
+    container.innerHTML = `<div class="empty-state" style="padding:16px">Sem dados</div>`;
+    return;
+  }
+
+  /* Agrupar */
+  const map = {};
+  atividades.forEach(a => {
+    const key = a[campo] || 'Sem ' + campo;
+    map[key] = (map[key] || 0) + Number(a.Tempo);
+  });
+  const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  const maxH = sorted[0][1];
+
+  container.innerHTML = `
+    <table class="dash-table">
+      <thead><tr><th>${campo}</th><th>Horas</th></tr></thead>
+      <tbody>
+        ${sorted.map(([label, h]) => `
+          <tr>
+            <td>${label}</td>
+            <td>
+              <span style="font-family:'DM Mono',monospace;color:var(--accent)">${h.toFixed(1)}h</span>
+              <div class="bar-wrap"><div class="bar-fill" style="width:${(h/maxH)*100}%"></div></div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ==============================================================
+   INICIALIZAÇÃO
+============================================================== */
+function init() {
+  /* Data atual */
+  const now = new Date();
+  document.getElementById('atData').value = today();
+  document.getElementById('currentDateHeader').textContent =
+    now.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+
+  popularTodosSelects();
+  renderAtividadesHoje();
+}
+
+/* Fechar modal clicando fora */
+document.getElementById('modalDemanda').addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+
+/* Iniciar */
+init();
+</script>
+</body>
+</html>
